@@ -256,6 +256,41 @@ final class TwoMacsTests: XCTestCase {
         XCTAssertEqual(next.actions.count, 1)
     }
 
+    /// A meeting declined in the main calendar (Google also declines an invitation you delete)
+    /// frees its time, so the other Mac's Busy event for it goes, as this Mac's own would. It
+    /// may be Busy events this Mac added before the calendar was set up again, under another id:
+    /// no other Mac would ever take those back.
+    func testTheOtherMacsBusyEventGoesWhenItsMeetingIsDeclined() {
+        var outOfOffice = busy1
+        outOfOffice.busyStyle = .outOfOffice
+        let made = busyEvents(planBusy(outOfOffice, existing: []), prefix: "mac1", readBy: busy2)
+        XCTAssertEqual(made.map(\.title), ["Out of office", "Out of office"])
+        var declined = mainCalendar
+        declined[1].isDeclined = true
+        let next = planBusy(busy2, existing: made, main: declined)
+        XCTAssertEqual(deletedIDs(next), ["mac1-1"], "\(next.actions)")
+        XCTAssertEqual(next.deletes, 1)
+    }
+
+    func testTheOtherMacsBusyEventGoesWhenItsMeetingIsCancelled() {
+        let made = busyEvents(planBusy(busy1, existing: []), prefix: "mac1", readBy: busy2)
+        var cancelled = mainCalendar
+        cancelled[1].isCancelled = true
+        let next = planBusy(busy2, existing: made, main: cancelled)
+        XCTAssertEqual(deletedIDs(next), ["mac1-1"], "\(next.actions)")
+        XCTAssertEqual(next.deletes, 1)
+    }
+
+    /// Showing declined meetings as Busy here, the other Mac's Busy event for one is used.
+    func testTheOtherMacsBusyEventForADeclinedMeetingStaysWhenDeclinedOnesAreShown() {
+        let made = busyEvents(planBusy(busy1, existing: [], options: SyncOptions(skipDeclined: false)),
+                              prefix: "mac1", readBy: busy2)
+        var declined = mainCalendar
+        declined[1].isDeclined = true
+        let next = planBusy(busy2, existing: made, main: declined, options: SyncOptions(skipDeclined: false))
+        XCTAssertTrue(next.isEmpty, "\(next.actions)")
+    }
+
     func testTheOtherMacsBusyEventKeepsItsToken() {
         let made = busyEvents(planBusy(busy1, existing: []), prefix: "mac1", readBy: busy2)
         var outOfOffice = busy2

@@ -194,9 +194,13 @@ public enum SyncPlanner {
             let othersToken = token.flatMap { $0 == ownToken ? nil : $0 }
             guard let index = desired.firstIndex(where: isAt) else {
                 // Another Mac's, at the time of a main-calendar event this Mac shows no Busy for
-                // (its settings leave it out): that Mac's to keep or take back.
+                // (its settings leave it out): that Mac's to keep or take back. Not for a meeting
+                // cancelled, or declined while declined ones are skipped: its time is free. The
+                // token may be this Mac's own from before the calendar was set up again, which
+                // no Mac would ever take back.
                 let othersWanted = othersToken != nil && !taken.contains(where: isAt) && events.contains {
-                    $0.isAllDay == busy.isAllDay
+                    !$0.isCancelled && !(options.skipDeclined && $0.isDeclined)
+                        && $0.isAllDay == busy.isAllDay
                         && sameTimes(busy, start: $0.start, end: $0.end, isAllDay: $0.isAllDay, calendar: calendar)
                 }
                 if !othersWanted {
