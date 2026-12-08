@@ -37,11 +37,43 @@ public enum CopyFormatter {
     /// meeting's description when the source copies details; the hidden marker goes last.
     public static func notes(meetingURL: URL?, details: String? = nil, marker: CopyMarker) -> String {
         var lines: [String] = []
-        if let meetingURL { lines.append(joinPrefix + meetingURL.absoluteString) }
+        if let meetingURL { lines.append(joinLine(for: meetingURL)) }
         if let details, !details.isEmpty { lines.append(details) }
         lines.append("Copied by Calendar Hub. Changes here are overwritten.")
         lines.append(marker.encoded)
         return lines.joined(separator: "\n\n")
+    }
+
+    /// "Join: " and the link. A Google Meet's is written `https://Meet.Google.com/…`.
+    ///
+    /// Google Calendar takes a `https://meet.google.com/…` link in the description of an event
+    /// another app saved for the event's own Google Meet, then swaps it for a new Meet ("The
+    /// Google Meet link was automatically updated to keep the meeting private and secure"), so
+    /// a copy in a Google calendar would open an empty meeting of its own. Rewriting the copy
+    /// doesn't take that Meet off again. Google doesn't take the link for one with the host in
+    /// other letters (tried in December 2026), and browsers open it in lowercase, so it's the
+    /// same meeting.
+    static func joinLine(for url: URL) -> String {
+        guard url.host?.lowercased() == googleMeetHost,
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        else { return joinPrefix + url.absoluteString }
+        components.host = "Meet.Google.com"
+        return joinPrefix + (components.string ?? url.absoluteString)
+    }
+
+    static let googleMeetHost = "meet.google.com"
+
+    /// Whether Google gave the copy with these notes a Google Meet of its own: it has
+    /// Google's block about one (see `withoutGoogleConferenceBlock`), and its "Join:" line
+    /// carries a Google Meet the way versions up to 2.1.18 wrote it, which Google swaps. Only
+    /// a new copy loses that Meet. A copy written now carries the link the way Google leaves
+    /// it, so no copy is made again more than once.
+    public static func hasGooglesOwnMeet(_ notes: String) -> Bool {
+        let withoutBlock = withoutGoogleConferenceBlock(notes)
+        guard withoutBlock != notes else { return false }
+        let text = HTMLText.plainText(from: withoutBlock)
+        guard text.hasPrefix(joinPrefix) else { return false }
+        return text.prefix { $0 != "\n" }.contains("://" + googleMeetHost + "/")
     }
 
     /// The meeting link on a copy's "Join:" line, the first line `notes(meetingURL:details:marker:)`

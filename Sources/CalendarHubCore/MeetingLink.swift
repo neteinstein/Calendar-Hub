@@ -41,7 +41,7 @@ public enum MeetingLink {
     public static func find(url: URL?, location: String?, notes: String?) -> URL? {
         if let url {
             let unwrapped = unwrap(url.absoluteString)
-            if isMeetingLink(unwrapped) { return URL(string: unwrapped) ?? url }
+            if isMeetingLink(unwrapped) { return lowercasedHost(URL(string: unwrapped) ?? url) }
         }
         for text in [location, notes] {
             if let text, let link = firstMeetingLink(in: text) { return link }
@@ -64,9 +64,20 @@ public enum MeetingLink {
             var candidate = String(text[r]).replacingOccurrences(of: "&amp;", with: "&")
             while let last = candidate.last, ".,;:!?".contains(last) { candidate.removeLast() }
             candidate = unwrap(candidate)
-            if isMeetingLink(candidate), let url = URL(string: candidate) { return url }
+            if isMeetingLink(candidate), let url = URL(string: candidate) { return lowercasedHost(url) }
         }
         return nil
+    }
+
+    /// `url` with its host in lowercase, as a browser opens it. A copy writes a Google Meet's
+    /// host as `Meet.Google.com` (see `CopyFormatter.joinLine(for:)`), and the link read back
+    /// from it has to equal the meeting's.
+    static func lowercasedHost(_ url: URL) -> URL {
+        guard let host = url.host, host != host.lowercased(),
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        else { return url }
+        components.host = host.lowercased()
+        return components.url ?? url
     }
 
     /// The original link inside a Safe Links URL

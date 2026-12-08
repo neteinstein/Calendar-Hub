@@ -359,7 +359,12 @@ public enum SyncPlanner {
                 actions.append(.delete(eventID: copy.eventID, title: copy.title, start: copy.start))
             } else if let keeper = keepers[index], var spec = desired[keeper.desired] {
                 if keeper.keeps != keeper.desired { spec = CopyFormatter.spec(spec, taggedWith: keeper.keeps) }
-                if needsUpdate(copy, to: spec, calendar: calendar) {
+                if CopyFormatter.hasGooglesOwnMeet(copy.notes) {
+                    // Google keeps the Meet it gave the copy whatever the copy is rewritten
+                    // with: only a new copy is without it.
+                    actions.append(.delete(eventID: copy.eventID, title: copy.title, start: copy.start))
+                    actions.append(.create(spec))
+                } else if needsUpdate(copy, to: spec, calendar: calendar) {
                     actions.append(.update(eventID: copy.eventID, spec))
                 } else {
                     unchanged += 1
