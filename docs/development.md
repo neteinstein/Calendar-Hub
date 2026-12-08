@@ -38,13 +38,13 @@ It reads nothing from Calendar.app or Reminders, writes nothing, keeps its setti
 
 ## Website
 
-The landing page at [neteinstein.github.io/Calendar-Hub](https://neteinstein.github.io/Calendar-Hub/) is [`site/index.html`](../site/index.html): one page with its CSS and script inline, and nothing loaded from other sites. `scripts/build-site.sh` builds it into `build/site`, adding the icon, the screenshots, the install pictures and the demo video from `docs`, and the version from `Support/Info.plist`. To look at it:
+The landing page at [calendarhub.pedrovicente.pt](https://calendarhub.pedrovicente.pt/) is [`site/index.html`](../site/index.html): one page with its CSS and script inline, and nothing loaded from other sites. `scripts/build-site.sh` builds it into `build/site`, adding the icon, the screenshots, the install pictures and the demo video from `docs`, and the version from `Support/Info.plist`. To look at it:
 
 ```bash
 scripts/build-site.sh && python3 -m http.server -d build/site 8000
 ```
 
-Then open http://localhost:8000. The [Pages workflow](../.github/workflows/pages.yml) builds and publishes it when `site`, `docs`, the version or the script change on `main`, so new screenshots and each new version reach it by themselves. The page's words are its own, though: when a feature is added or changes, update the page along with the README. The repository's Pages setting must have **GitHub Actions** as its source.
+Then open http://localhost:8000. The [Pages workflow](../.github/workflows/pages.yml) builds and publishes it when `site`, `docs`, the version or the script change on `main`, so new screenshots and each new version reach it by themselves. The page's words are its own, though: when a feature is added or changes, update the page along with the README. The repository's Pages setting must have **GitHub Actions** as its source and `calendarhub.pedrovicente.pt` as its custom domain, which a CNAME record in the `pedrovicente.pt` DNS points at `neteinstein.github.io`. Pages publishes from a workflow, so the domain lives in that setting, not in a `CNAME` file.
 
 ## Releases
 

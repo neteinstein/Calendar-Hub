@@ -10,7 +10,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 OUT="${1:-build/site}"
-SITE_URL="${SITE_URL:-https://neteinstein.github.io/Calendar-Hub}"
+SITE_URL="${SITE_URL:-https://calendarhub.pedrovicente.pt}"
 SITE_URL="${SITE_URL%/}"
 
 VERSION="$(sed -n '/<key>CFBundleShortVersionString<\/key>/{n;s:.*<string>\(.*\)</string>.*:\1:p;}' Support/Info.plist)"
