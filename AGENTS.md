@@ -20,6 +20,13 @@ from the app with sample calendars. After changing how any of those look, run
 `scripts/screenshots.sh` and commit the new `docs/screenshots` in the same PR (see
 [`docs/development.md`](docs/development.md#screenshots)).
 
+## Landing page
+
+[`site/index.html`](site/index.html) is the landing page on GitHub Pages. It picks up the
+screenshots and the version by itself, but its text is written separately from the README:
+when a PR adds or changes a feature the README describes, update the page in the same PR (see
+[`docs/development.md`](docs/development.md#website)).
+
 ## Bumping the version
 
 The version is `CFBundleShortVersionString` (and the `CFBundleVersion` build number) in
