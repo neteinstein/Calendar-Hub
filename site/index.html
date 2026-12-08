@@ -155,7 +155,7 @@ p { margin: 0; text-wrap: pretty; }
   -webkit-mask-image: linear-gradient(to bottom, #000, transparent 75%);
 }
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 20px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; font: 700 18px/1 var(--display); letter-spacing: -.01em; }
+.brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; color: #fff; font: 700 18px/1 var(--display); letter-spacing: -.01em; }
 .brand:hover { text-decoration: none; }
 .brand img { width: 34px; height: 34px; margin: -4px; }
 .nav-links { display: flex; align-items: center; gap: 4px; }
@@ -164,6 +164,7 @@ p { margin: 0; text-wrap: pretty; }
 .nav-links .gh { display: inline-flex; align-items: center; gap: 8px; }
 .nav-links .gh svg { width: 18px; height: 18px; }
 @media (max-width: 640px) { .nav-links .opt { display: none; } }
+@media (max-width: 420px) { .nav-links .opt-sm { display: none; } }
 
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr); gap: 56px; align-items: center; padding-top: 40px; padding-bottom: 48px; }
 .pill {
@@ -400,6 +401,39 @@ kbd { font: 600 .82em/1 var(--mono); padding: 2px 6px; border-radius: 6px; backg
   .setup .steps { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Donate */
+.btn-donate { background: linear-gradient(135deg, #ec4899, #db2777); color: #fff; box-shadow: 0 10px 26px -10px rgba(236, 72, 153, .8), inset 0 1px 0 rgba(255, 255, 255, .2); }
+.btn-donate:hover { background: linear-gradient(135deg, #db2777, #be185d); }
+.nav-links .nav-donate {
+  display: inline-flex; align-items: center; gap: 7px; margin-left: 6px; padding: 8px 14px;
+  color: #fff; font-weight: 600; border-radius: 999px;
+  background: linear-gradient(135deg, #ec4899, #db2777);
+  box-shadow: 0 6px 18px -8px rgba(236, 72, 153, .9);
+}
+.nav-links .nav-donate:hover { color: #fff; background: linear-gradient(135deg, #db2777, #be185d); }
+.nav-donate svg { width: 15px; height: 15px; }
+.donate-sec { padding-bottom: 0; }
+.donate-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 28px; align-items: center;
+  padding: 36px 40px; border-radius: 26px;
+  background:
+    radial-gradient(600px 240px at 0% 0%, color-mix(in srgb, #ec4899 16%, transparent), transparent 70%),
+    var(--surface);
+  border: 1px solid color-mix(in srgb, #ec4899 30%, var(--border));
+  box-shadow: var(--shadow);
+}
+.donate-heart { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; color: #fff; background: linear-gradient(135deg, #f472b6, #db2777); box-shadow: 0 12px 28px -12px rgba(236, 72, 153, .9); }
+.donate-heart svg { width: 32px; height: 32px; }
+.donate-text h2 { font-size: clamp(24px, 2.6vw, 32px); }
+.donate-text p { margin-top: 8px; color: var(--muted); font-size: 17px; max-width: 40em; }
+.donate-card .btn-donate { height: 56px; padding: 0 30px; font-size: 17px; }
+@media (max-width: 860px) {
+  .donate-card { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 28px 22px; text-align: center; justify-items: center; }
+  .donate-card .btn-donate { width: 100%; }
+}
+.section + .closing { margin-top: 112px; }
+@media (max-width: 720px) { .section + .closing { margin-top: 76px; } }
+
 /* Closing */
 .closing {
   position: relative; isolation: isolate; overflow: hidden; color: #fff; text-align: center;
@@ -432,6 +466,7 @@ footer { padding: 40px 0 48px; font-size: 14.5px; color: var(--faint); }
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v12M7 10.5l5 5 5-5M4.5 20h15"/></g></symbol>
   <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.6s-7.9-4.6-9.6-9.7C1.3 7.6 3.5 4.4 7 4.4c2 0 3.7 1.1 5 3 1.3-1.9 3-3 5-3 3.5 0 5.7 3.2 4.6 6.5-1.7 5.1-9.6 9.7-9.6 9.7z"/></symbol>
   <symbol id="i-yes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16 9.5"/></symbol>
 </svg>
 
@@ -441,8 +476,9 @@ footer { padding: 40px 0 48px; font-size: 14.5px; color: var(--faint); }
     <div class="nav-links">
       <a class="opt" href="#features">Features</a>
       <a class="opt" href="#privacy">Privacy</a>
-      <a href="#install">Install</a>
+      <a class="opt-sm" href="#install">Install</a>
       <a class="gh" href="https://github.com/neteinstein/Calendar-Hub"><svg aria-hidden="true"><use href="#i-github"/></svg><span class="opt">GitHub</span><span class="sr-only">Calendar Hub on GitHub</span></a>
+      <a class="nav-donate" href="https://www.pedrovicente.pt/donate"><svg aria-hidden="true"><use href="#i-heart"/></svg>Donate</a>
     </div>
   </nav>
 
@@ -740,11 +776,24 @@ footer { padding: 40px 0 48px; font-size: 14.5px; color: var(--faint); }
   </div>
 </section>
 
+<section class="section donate-sec" id="donate" aria-labelledby="donate-title">
+  <div class="wrap">
+    <div class="donate-card">
+      <span class="donate-heart" aria-hidden="true"><svg><use href="#i-heart"/></svg></span>
+      <div class="donate-text">
+        <h2 id="donate-title">Like Calendar Hub? Support it.</h2>
+        <p>It's free, with no ads, no account and no subscription. If it saves you a double booking or an hour of timesheets, a donation helps keep it that way and pays for what comes next.</p>
+      </div>
+      <a class="btn btn-donate" href="https://www.pedrovicente.pt/donate"><svg aria-hidden="true"><use href="#i-heart"/></svg>Donate</a>
+    </div>
+  </div>
+</section>
+
 <section class="closing" aria-labelledby="closing-title">
   <div class="wrap">
     <img src="icon.png" width="96" height="96" alt="">
     <h2 id="closing-title">Never booked over again.</h2>
-    <p>Free for personal use and at work, with no account and no subscription. The source is on GitHub.</p>
+    <p>Free for personal use and at work. The source is on GitHub.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="https://github.com/neteinstein/Calendar-Hub/releases/latest/download/Calendar-Hub.dmg"><svg aria-hidden="true"><use href="#i-download"/></svg>Download for Mac</a>
       <a class="btn btn-ghost" href="https://github.com/neteinstein/Calendar-Hub"><svg aria-hidden="true"><use href="#i-github"/></svg>View on GitHub</a>
