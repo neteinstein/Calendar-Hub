@@ -18,6 +18,7 @@ To build and run the app, see [From source](install.md#from-source).
 | [`Tests`](../Tests) | Unit tests for the core |
 | [`scripts/build-app.sh`](../scripts/build-app.sh) | Builds and signs `Calendar Hub.app` with its widget, and, when full Xcode is installed, the metadata that puts its actions in Shortcuts |
 | [`scripts/screenshots.sh`](../scripts/screenshots.sh) | Renders the README's screenshots |
+| [`site`](../site) and [`scripts/build-site.sh`](../scripts/build-site.sh) | The landing page on GitHub Pages, and the script that builds it |
 
 ## Screenshots
 
@@ -34,6 +35,16 @@ open -n --env CALENDAR_HUB_DEMO=1 "build/Calendar Hub.app"
 ```
 
 It reads nothing from Calendar.app or Reminders, writes nothing, keeps its settings apart from yours and from other demos' (and removes them when it quits) and shows no alerts.
+
+## Website
+
+The landing page at [neteinstein.github.io/Calendar-Hub](https://neteinstein.github.io/Calendar-Hub/) is [`site/index.html`](../site/index.html): one page with its CSS and script inline, and nothing loaded from other sites. `scripts/build-site.sh` builds it into `build/site`, adding the icon, the screenshots, the install pictures and the demo video from `docs`, and the version from `Support/Info.plist`. To look at it:
+
+```bash
+scripts/build-site.sh && python3 -m http.server -d build/site 8000
+```
+
+Then open http://localhost:8000. The [Pages workflow](../.github/workflows/pages.yml) builds and publishes it when `site`, `docs`, the version or the script change on `main`, so new screenshots and each new version reach it by themselves. The page's words are its own, though: when a feature is added or changes, update the page along with the README. The repository's Pages setting must have **GitHub Actions** as its source.
 
 ## Releases
 
