@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-You need **macOS 14 or later**. Homebrew and source builds also need **Xcode 15+** (the command line tools are enough); the download doesn't.
+You need **macOS 14 or later**. Homebrew and source builds also need **Xcode 15+**; the download doesn't. Up to macOS 26 the Xcode command line tools are enough. On macOS 27 and later, install the full Xcode from the App Store: in the macOS 27 SDK, SwiftUI's `@State` is a macro, and the compiler plugin that expands it comes with Xcode only, so the command line tools can't build the app.
 
 ## Download
 
@@ -16,7 +16,7 @@ The disk image is ad-hoc signed, not signed by Apple, so macOS blocks it the fir
 brew install neteinstein/tap/calendar-hub
 ```
 
-The formula lives in the [neteinstein/homebrew-tap](https://github.com/neteinstein/homebrew-tap) tap and builds the app from source on your Mac (that's why it needs the Xcode command line tools), so there's nothing to sign or notarize. `brew install --HEAD neteinstein/tap/calendar-hub` builds the latest `main` instead of the pinned version.
+The formula lives in the [neteinstein/homebrew-tap](https://github.com/neteinstein/homebrew-tap) tap and builds the app from source on your Mac (that's why it needs the Xcode command line tools, or Xcode itself on macOS 27 and later), so there's nothing to sign or notarize. On macOS 27, Homebrew builds with Xcode even if `xcode-select` still points at the command line tools. `brew install --HEAD neteinstein/tap/calendar-hub` builds the latest `main` instead of the pinned version.
 
 To run it once:
 
@@ -52,6 +52,8 @@ cd Calendar-Hub
 scripts/build-app.sh
 open "build/Calendar Hub.app"
 ```
+
+On macOS 27 and later, `build-app.sh` builds with Xcode even if `xcode-select -p` shows the command line tools (`/Library/Developer/CommandLineTools`). Without Xcode it stops and says so.
 
 To update later: quit the app, then `git pull && scripts/build-app.sh` and reopen it. While the app is still in the clone's `build` folder, the menu's **update** button does that for you in Terminal. Local builds are ad-hoc signed, so macOS asks for calendar access (and Reminders access, for Tasks) again after each rebuild.
 

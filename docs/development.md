@@ -16,7 +16,7 @@ To build and run the app, see [From source](install.md#from-source).
 | [`Sources/CalendarHub`](../Sources/CalendarHub) | The macOS app: `EventKitBridge` (Calendar.app), `OutlookWebSource` and `GoogleWebSource` (built-in Outlook and Google Calendar browsers), `AppActions` and `ShortcutsIntents` (Shortcuts actions and `calendarhub://` links), `WidgetFeed` (the widget's data), `Notifier` (notifications), `SyncController` (scheduling), `EventAlertController` (the full-screen alert), `TaskStore` (tasks in Reminders), `TaskNotesWindow` and `MarkdownEditor` (a task's notes), `DemoMode` (sample calendars and screenshots) and the SwiftUI views |
 | [`Sources/CalendarHubWidget`](../Sources/CalendarHubWidget) | The desktop widget, an app extension that `build-app.sh` puts in the app's PlugIns folder |
 | [`Tests`](../Tests) | Unit tests for the core |
-| [`scripts/build-app.sh`](../scripts/build-app.sh) | Builds and signs `Calendar Hub.app` with its widget, and, when full Xcode is installed, the metadata that puts its actions in Shortcuts |
+| [`scripts/build-app.sh`](../scripts/build-app.sh) | Builds and signs `Calendar Hub.app` with its widget, and, when full Xcode is installed, the metadata that puts its actions in Shortcuts. With the macOS 27 SDK it builds with Xcode even when the command line tools are selected, since they can't expand SwiftUI's `@State` |
 | [`scripts/screenshots.sh`](../scripts/screenshots.sh) | Renders the README's screenshots |
 | [`site`](../site) and [`scripts/build-site.sh`](../scripts/build-site.sh) | The landing page on GitHub Pages, and the script that builds it |
 
