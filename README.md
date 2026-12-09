@@ -8,7 +8,7 @@
 
 A small Mac menu bar app that copies the meetings from your other calendars into the one your colleagues book you through, so nobody books you over a meeting they can't see. It also keeps your day in view: the next meeting a click away, a nudge when it starts, and the tasks to prepare it.
 
-[![Version 2.1.20](https://img.shields.io/badge/version-2.1.20-2563EB)](Support/Info.plist)
+[![Version 2.1.21](https://img.shields.io/badge/version-2.1.21-2563EB)](Support/Info.plist)
 [![Website](https://img.shields.io/badge/website-calendarhub.pedrovicente.pt-14B8A6)](https://calendarhub.pedrovicente.pt/)
 [![Build](https://github.com/neteinstein/Calendar-Hub/actions/workflows/build.yml/badge.svg)](https://github.com/neteinstein/Calendar-Hub/actions/workflows/build.yml)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white)
@@ -263,7 +263,7 @@ Copying a meeting from one calendar into another puts data from one organization
 | An overlap warning or the morning summary, with meeting and task titles | A macOS notification on this Mac | Only when a sync makes an overlap (with the warning on), with the morning summary on, or with meeting alerts shown as notifications. |
 | One request for the newest version number | GitHub, over HTTPS | Once a day, and when you check in Settings › About. GitHub sees your IP address, nothing else. |
 
-Nothing identifies a meeting in the system log: the app logs counts and times, not names.
+Nothing identifies a meeting in the system log: the app logs counts and times, not names. Email addresses, such as a calendar named after its account, are hidden in the log, so it can go into a public issue.
 
 ## Install
 
@@ -315,7 +315,7 @@ Then restart it with `brew services restart calendar-hub`, or just open it again
 
 Found a bug, or have an idea? [Open an issue](https://github.com/neteinstein/Calendar-Hub/issues). Settings › About › **Send feedback or report a bug** takes you there too.
 
-To help track a problem down, click **Enable debug logs** next to it. A **Logs** pane appears in Settings and shows what Calendar Hub does as it happens: syncs, calendars read, alerts. **Send feedback** then opens a new issue with the log's newest lines filled in, and copies the whole log to the clipboard. While logging is on, the log is also saved to `~/Library/Logs/Calendar Hub/debug.log` (**Show in Finder** in Logs), so it keeps the lines from earlier launches, including one that crashed. The log stays on your Mac until you send it; **Turn off** in Logs stops logging and deletes it.
+To help track a problem down, click **Enable debug logs** next to it. A **Logs** pane appears in Settings and shows what Calendar Hub does as it happens: syncs, calendars read, alerts. **Send feedback** then opens a new issue with the log's newest lines filled in, and copies the whole log to the clipboard. Email addresses in it are hidden: each shows as a tag such as `<email 3f2a>`, the same on every line, so the lines about one calendar still match up. While logging is on, the log is also saved to `~/Library/Logs/Calendar Hub/debug.log` (**Show in Finder** in Logs), so it keeps the lines from earlier launches, including one that crashed. The log stays on your Mac until you send it; **Turn off** in Logs stops logging and deletes it.
 
 ## Common issues
 

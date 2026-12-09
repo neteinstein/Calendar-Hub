@@ -475,7 +475,7 @@ public enum SyncPlanner {
             || !sameTimes(copy, spec, calendar: calendar)
             || copy.isAllDay != spec.isAllDay
             || copy.url != spec.url
-            || HTMLText.normalize(CopyFormatter.withoutGoogleConferenceBlock(copy.notes)) != HTMLText.normalize(spec.notes)
+            || CopyFormatter.comparable(copy.notes) != CopyFormatter.comparable(spec.notes)
             || HTMLText.normalize(copy.location ?? "") != HTMLText.normalize(spec.location ?? "")
     }
 

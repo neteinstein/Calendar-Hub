@@ -31,8 +31,19 @@ final class AppLog: ObservableObject {
         }
     }
 
-    /// Logs `message` from any thread.
+    /// This Mac's salt for the tags that stand for email addresses in the log (see
+    /// `DebugLog.hidingEmails(in:salt:)`): made once and kept, so a tag stays the same across launches.
+    nonisolated static let emailSalt: String = {
+        let key = "debugLogEmailSalt"
+        if let salt = UserDefaults.standard.string(forKey: key) { return salt }
+        let salt = UUID().uuidString
+        UserDefaults.standard.set(salt, forKey: key)
+        return salt
+    }()
+
+    /// Logs `message` from any thread, with email addresses hidden.
     nonisolated static func write(_ message: String) {
+        let message = DebugLog.hidingEmails(in: message, salt: emailSalt)
         NSLog("%@", message)
         guard isEnabled else { return }
         let date = Date()
@@ -85,9 +96,10 @@ final class AppLog: ObservableObject {
             openURL(UpdateChecker.repoPage.appendingPathComponent("issues"))
             return
         }
-        // The file has earlier launches too, such as one that crashed.
+        // The file has earlier launches too, such as one that crashed, and lines versions up
+        // to 2.1.20 wrote with email addresses in full.
         let saved = Self.file.text()
-        let text = saved.isEmpty ? log.text() : saved
+        let text = DebugLog.hidingEmails(in: saved.isEmpty ? log.text() : saved, salt: Self.emailSalt)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
         let body = DebugLog.feedbackBody(version: Self.version, system: Self.system, log: text)

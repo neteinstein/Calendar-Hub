@@ -46,6 +46,32 @@ public struct DebugLog: Equatable, Sendable {
         return formatter.string(from: date)
     }
 
+    /// `text` with each email address in it replaced by a tag such as `<email 3f2a>`, since
+    /// the log goes into public GitHub issues and calendars are often named after the account.
+    /// The tag is the address's hash with `salt`, so lines about the same address still match
+    /// up without saying what it is. Each Mac has its own salt, so a tag can't be checked
+    /// against an address someone guesses. A tag has no `@`, so text already hidden stays as it is.
+    public static func hidingEmails(in text: String, salt: String) -> String {
+        guard text.contains("@") else { return text }
+        var result = ""
+        var cursor = text.startIndex
+        for match in emailRegex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            guard let range = Range(match.range, in: text) else { continue }
+            result += text[cursor..<range.lowerBound]
+            result += emailTag(String(text[range]), salt: salt)
+            cursor = range.upperBound
+        }
+        result += text[cursor...]
+        return result
+    }
+
+    static func emailTag(_ address: String, salt: String) -> String {
+        "<email " + Hashing.hex(Hashing.sha256(salt + ":" + address.lowercased()).prefix(2)) + ">"
+    }
+
+    private static let emailRegex = try! NSRegularExpression(
+        pattern: #"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"#)
+
     /// The text of a new GitHub issue carrying `log`. GitHub refuses links much over 8 KB, so a long log
     /// keeps its newest lines (the ones nearest the problem) and says the rest were left out.
     public static func feedbackBody(version: String, system: String, log: String, maxLogLength: Int = 3000) -> String {
