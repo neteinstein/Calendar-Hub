@@ -300,7 +300,7 @@ final class SyncPlannerTests: XCTestCase {
         let plan = SyncPlanner.plan(sources: [(detailed, .success([e]))], existing: [], options: SyncOptions())
         guard case .create(let spec) = plan.actions[0] else { return XCTFail() }
         XCTAssertEqual(spec.location, "Room 4.1")
-        XCTAssertTrue(spec.notes.hasPrefix("Join: https://zoom.us/j/1\n\nAgenda:\n- demo\n\nBring laptops\n\nCopied by Calendar Hub."))
+        XCTAssertTrue(spec.notes.hasPrefix("Join: https://zoom.us/j/1\n\nAgenda:\n- demo\n\nBring laptops\n\nCopied by Calendar Hub (v2)."))
         XCTAssertEqual(CopyMarker.find(in: spec.notes), CopyMarker.hashed(sourceID: detailed.id, key: "1"))
 
         // Off by default, and never while meeting names are hidden.

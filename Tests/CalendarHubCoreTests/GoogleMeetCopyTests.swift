@@ -127,6 +127,21 @@ final class GoogleMeetCopyTests: XCTestCase {
         XCTAssertEqual(plan.unchangedCount, 1)
     }
 
+    func testNewCopyWithLowercasedHostAndGooglesBlockIsNotMadeAgain() {
+        // Google (or Calendar.app) may hand the new copy back with the host in lowercase and
+        // its own block added. The copy was written by this version, so it must stay: it
+        // isn't deleted and made again on every sync.
+        let spec = CopyFormatter.spec(for: sourceEvent(), source: source)
+        let notes = spec.notes.replacingOccurrences(of: "Meet.Google.com", with: "meet.google.com")
+            + "\n\n" + googleBlock(googlesOwnLink)
+        XCTAssertFalse(CopyFormatter.hasGooglesOwnMeet(notes))
+        let copy = ExistingCopy(eventID: "new", marker: spec.marker, title: spec.title, start: spec.start, end: spec.end,
+                                isAllDay: false, url: CopyFormatter.joinLink(in: notes), notes: notes, location: nil)
+        let plan = plan(existing: [copy])
+        XCTAssertTrue(plan.actions.isEmpty)
+        XCTAssertEqual(plan.unchangedCount, 1)
+    }
+
     func testOldCopyWithoutGooglesMeetIsRewritten() {
         // In a calendar that isn't Google's: the link is just written the new way.
         let copy = oldCopy(googleAddedItsMeet: false)

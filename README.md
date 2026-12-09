@@ -8,7 +8,7 @@
 
 A small Mac menu bar app that copies the meetings from your other calendars into the one your colleagues book you through, so nobody books you over a meeting they can't see. It also keeps your day in view: the next meeting a click away, a nudge when it starts, and the tasks to prepare it.
 
-[![Version 2.1.20](https://img.shields.io/badge/version-2.1.20-2563EB)](Support/Info.plist)
+[![Version 2.1.21](https://img.shields.io/badge/version-2.1.21-2563EB)](Support/Info.plist)
 [![Website](https://img.shields.io/badge/website-calendarhub.pedrovicente.pt-14B8A6)](https://calendarhub.pedrovicente.pt/)
 [![Build](https://github.com/neteinstein/Calendar-Hub/actions/workflows/build.yml/badge.svg)](https://github.com/neteinstein/Calendar-Hub/actions/workflows/build.yml)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white)

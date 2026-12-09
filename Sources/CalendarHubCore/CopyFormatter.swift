@@ -39,10 +39,15 @@ public enum CopyFormatter {
         var lines: [String] = []
         if let meetingURL { lines.append(joinLine(for: meetingURL)) }
         if let details, !details.isEmpty { lines.append(details) }
-        lines.append("Copied by Calendar Hub. Changes here are overwritten.")
+        lines.append(footer)
         lines.append(marker.encoded)
         return lines.joined(separator: "\n\n")
     }
+
+    /// The line before the marker. Versions up to 2.1.20 wrote `legacyFooter`; the footer
+    /// tells a copy written since from an older one whatever Google does to the link's case.
+    static let footer = "Copied by Calendar Hub (v2). Changes here are overwritten."
+    static let legacyFooter = "Copied by Calendar Hub. Changes here are overwritten."
 
     /// "Join: " and the link. A Google Meet's is written `https://Meet.Google.com/…`.
     ///
@@ -63,12 +68,24 @@ public enum CopyFormatter {
 
     static let googleMeetHost = "meet.google.com"
 
+    /// Notes as compared to tell whether a copy changed: tidied, without Google's block, and
+    /// with a Google Meet's host in lowercase, since Google may hand back a copy's
+    /// `Meet.Google.com` link either way.
+    static func comparable(_ notes: String) -> String {
+        HTMLText.normalize(withoutGoogleConferenceBlock(notes))
+            .replacingOccurrences(of: "://" + googleMeetHost + "/", with: "://" + googleMeetHost + "/",
+                                  options: .caseInsensitive)
+    }
+
     /// Whether Google gave the copy with these notes a Google Meet of its own: it has
     /// Google's block about one (see `withoutGoogleConferenceBlock`), and its "Join:" line
     /// carries a Google Meet the way versions up to 2.1.18 wrote it, which Google swaps. Only
     /// a new copy loses that Meet. A copy written now carries the link the way Google leaves
     /// it, so no copy is made again more than once.
     public static func hasGooglesOwnMeet(_ notes: String) -> Bool {
+        // A copy with the current footer was written the way Google leaves it: it stays,
+        // however its link comes back (Google may lowercase the host).
+        guard notes.contains(legacyFooter) else { return false }
         let withoutBlock = withoutGoogleConferenceBlock(notes)
         guard withoutBlock != notes else { return false }
         let text = HTMLText.plainText(from: withoutBlock)
