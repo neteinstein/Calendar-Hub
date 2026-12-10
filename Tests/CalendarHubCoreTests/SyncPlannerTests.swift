@@ -375,6 +375,49 @@ final class SyncPlannerTests: XCTestCase {
         noName.calendarName = "  "
         XCTAssertEqual(CopyFormatter.title(for: event("1", "Standup", at: 1), source: noName), "Standup")
     }
+
+    func testTypedPrefixReplacesTheCalendarName() {
+        var named = SourceConfig(kind: .eventKit(calendarID: "secondary-cal"), calendarName: "someone@example.com")
+        XCTAssertEqual(CopyFormatter.title(for: event("1", "Standup", at: 1), source: named), "[someone@example.com] Standup")
+
+        named.copyPrefix = " Work "
+        XCTAssertEqual(named.prefixName, "Work")
+        XCTAssertEqual(CopyFormatter.title(for: event("1", "Standup", at: 1), source: named), "[Work] Standup")
+        named.hideMeetingName = true
+        XCTAssertEqual(CopyFormatter.title(for: event("1", "Standup", at: 1), source: named), "[Work] Busy")
+
+        // Nothing typed, or only spaces, goes back to the calendar's name.
+        named.hideMeetingName = false
+        named.copyPrefix = "  "
+        XCTAssertEqual(CopyFormatter.title(for: event("1", "Standup", at: 1), source: named), "[someone@example.com] Standup")
+    }
+
+    func testCopiesAreRetitledWhenAPrefixIsTyped() {
+        let meeting = event("1", "Standup", at: 1)
+        let first = SyncPlanner.plan(sources: [(source, .success([meeting]))], existing: [], options: SyncOptions())
+        var renamed = source
+        renamed.copyPrefix = "Work"
+        let next = SyncPlanner.plan(sources: [(renamed, .success([meeting]))], existing: copies(from: first),
+                                    options: SyncOptions())
+
+        XCTAssertEqual(next.creates, 0)
+        XCTAssertEqual(next.deletes, 0)
+        XCTAssertEqual(next.updates, 1)
+        guard case .update(_, let spec) = next.actions.first else { return XCTFail() }
+        XCTAssertEqual(spec.title, "[Work] Standup")
+    }
+
+    func testTypedPrefixIsSavedAndMissingFromOlderSettings() throws {
+        let json = #"{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","kind":{"eventKit":{"calendarID":"c"}},"calendarName":"A"}"#
+        var config = try JSONDecoder().decode(SourceConfig.self, from: Data(json.utf8))
+        XCTAssertNil(config.copyPrefix)
+        XCTAssertEqual(config.prefixName, "A")
+
+        config.copyPrefix = "Work"
+        let back = try JSONDecoder().decode(SourceConfig.self, from: JSONEncoder().encode(config))
+        XCTAssertEqual(back.copyPrefix, "Work")
+        XCTAssertEqual(back, config)
+    }
 }
 
 final class CopyMarkerTests: XCTestCase {

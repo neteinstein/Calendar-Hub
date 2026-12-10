@@ -7,11 +7,11 @@ public enum CopyFormatter {
         return titlePrefix(of: source) + (name.isEmpty ? "Busy" : name)
     }
 
-    /// What every copy of `source` is titled with first: "[Calendar A] ", or nothing for a
-    /// calendar without a name.
+    /// What every copy of `source` is titled with first: "[Calendar A] ", with the prefix
+    /// typed for the calendar or else its name, or nothing for a calendar without either.
     public static func titlePrefix(of source: SourceConfig) -> String {
-        let calendar = source.calendarName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return calendar.isEmpty ? "" : "[\(calendar)] "
+        let name = source.prefixName
+        return name.isEmpty ? "" : "[\(name)] "
     }
 
     /// `spec` carrying `marker` instead of its own, for a copy that keeps the marker it has:
