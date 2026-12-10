@@ -54,7 +54,7 @@ struct SettingsView: View {
 }
 
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case general, calendars, twoWaySync, alerts, meetingStats, meetingLimit, menuBar, tasks, worldClocks, timeTracking, preview, shareAvailability, about, logs
+    case general, calendars, twoWaySync, alerts, meetingStats, meetingLimit, menuBar, tasks, worldClocks, timeTracking, preview, shareAvailability, about, otherApps, logs
 
     /// Where the shown pane is kept.
     static let defaultsKey = "settingsPane"
@@ -76,6 +76,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .preview: "Preview"
         case .shareAvailability: "Share availability"
         case .about: "About"
+        case .otherApps: "Other Apps"
         case .logs: "Logs"
         }
     }
@@ -95,13 +96,14 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .preview: "eye.fill"
         case .shareAvailability: "calendar.badge.clock"
         case .about: "info"
+        case .otherApps: "square.grid.2x2.fill"
         case .logs: "doc.text.magnifyingglass"
         }
     }
 
     var color: Color {
         switch self {
-        case .general, .about: .gray
+        case .general, .about, .otherApps: .gray
         case .calendars: .blue
         case .twoWaySync: .teal
         case .menuBar: .purple
@@ -133,6 +135,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .preview: PreviewTab()
         case .shareAvailability: ShareAvailabilityTab()
         case .about: AboutTab()
+        case .otherApps: OtherAppsTab()
         case .logs: LogsTab()
         }
     }
