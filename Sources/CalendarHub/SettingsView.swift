@@ -1229,24 +1229,47 @@ private struct SourceRow: View {
         return source.calendarName
     }
 
-    /// A copy's title as CopyFormatter builds it: no brackets when the name is empty.
+    /// A copy's title as CopyFormatter builds it, with the calendar's current name: no
+    /// brackets when there's no prefix.
     private func copyTitle(_ meeting: String) -> String {
-        let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? meeting : "[\(name)] \(meeting)"
+        var named = source
+        named.calendarName = displayName
+        return CopyFormatter.titlePrefix(of: named) + meeting
+    }
+
+    /// What "Prefix for copies" edits. An Outlook web source's prefix is the name typed for
+    /// it. A Calendar.app source's stands in for the calendar's name, which an empty field
+    /// goes back to.
+    private var prefix: Binding<String> {
+        if source.kind.isWeb { return $source.calendarName }
+        return Binding(
+            get: { source.copyPrefix ?? "" },
+            set: { source.copyPrefix = $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 })
     }
 
     var body: some View {
         Section {
             health
-            if source.kind.isWeb {
-                // Bordered and named after what it changes: as a plain form row it read as a fixed value.
-                TextField("Prefix for copies", text: $source.calendarName, prompt: Text("e.g. Work"))
+            // Bordered and named after what it changes: as a plain form row it read as a fixed
+            // value. A Calendar.app calendar's name shows in the empty field, as what's used
+            // until something is typed: one named after its account's address can't always
+            // be renamed.
+            // The label is a text of its own: as the field's label, the form lays the field's
+            // text and prompt out from the right whatever alignment is asked for.
+            HStack {
+                Text("Prefix for copies")
+                TextField("Prefix for copies", text: prefix, prompt: Text(source.kind.isWeb ? "e.g. Work" : displayName))
+                    .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .multilineTextAlignment(.leading)
-                    .frame(maxWidth: 240)
+                    .frame(width: 220)
                     // The value is saved as it's typed; Return just leaves the field.
                     .onSubmit { NSApp.keyWindow?.makeFirstResponder(nil) }
+                Spacer()
             }
+            .help(source.kind.isWeb
+                  ? "What this calendar's copies are titled with first, in brackets"
+                  : "What this calendar's copies are titled with first, in brackets. Leave it empty to use the calendar's name.")
             colorRow
             Toggle("Hide meeting names (copy as “\(copyTitle("Busy"))”)", isOn: $source.hideMeetingName)
             Toggle("Copy the meeting link (Join from the main calendar)", isOn: $source.copyMeetingLink)

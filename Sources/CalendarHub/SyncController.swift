@@ -231,7 +231,8 @@ final class SyncController: ObservableObject {
             switch source.kind {
             case .eventKit(let calendarID):
                 if calendarID == targetID { continue } // never copy a calendar into itself
-                // Copies are prefixed with the calendar's current name, even if it was renamed.
+                // Copies are prefixed with the calendar's current name, even if it was renamed,
+                // unless a prefix was typed for it (see `SourceConfig.prefixName`).
                 var source = source
                 if let calendar = eventKit.calendar(id: calendarID) { source.calendarName = calendar.title }
                 results.append((source, eventKit.sourceEvents(calendarID: calendarID, from: start, to: end)))

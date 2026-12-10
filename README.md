@@ -8,7 +8,7 @@
 
 A small Mac menu bar app that copies the meetings from your other calendars into the one your colleagues book you through, so nobody books you over a meeting they can't see. It also keeps your day in view: the next meeting a click away, a nudge when it starts, and the tasks to prepare it.
 
-[![Version 2.1.22](https://img.shields.io/badge/version-2.1.22-2563EB)](Support/Info.plist)
+[![Version 2.1.23](https://img.shields.io/badge/version-2.1.23-2563EB)](Support/Info.plist)
 [![Website](https://img.shields.io/badge/website-calendarhub.pedrovicente.pt-14B8A6)](https://calendarhub.pedrovicente.pt/)
 [![Build](https://github.com/neteinstein/Calendar-Hub/actions/workflows/build.yml/badge.svg)](https://github.com/neteinstein/Calendar-Hub/actions/workflows/build.yml)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white)
@@ -228,7 +228,7 @@ Today's date, or, if you like, the next meeting and the minutes left when it's 1
 
 ## What it does
 
-- **Copies your meetings across**, titled by the calendar they came from, with the Teams, Zoom, Google Meet or Webex link, so **Join** works from your main calendar.
+- **Copies your meetings across**, titled by the calendar they came from or a prefix you choose, with the Teams, Zoom, Google Meet or Webex link, so **Join** works from your main calendar.
 - **Keeps the copies right:** moved meetings move, cancelled ones disappear, and recurring meetings just work.
 - **Warns about overlaps**, if you turn it on in Settings › Meeting alerts: when a sync adds or moves a copy onto another meeting in your main calendar, the menu and a notification say so ("Thu 14:00: [Calendar A] Sprint planning overlaps Design review"). Meetings that already overlapped aren't reported again.
 - **Reads calendars your Mac can't add:** sign in to **Outlook on the web** or **Google Calendar on the web** once in the app, or subscribe to a published **.ics** link. Outlook and Google work in English, Portuguese, French, German, Spanish and Italian.
@@ -252,7 +252,7 @@ Copying a meeting from one calendar into another puts data from one organization
 
 | What | Where it ends up | When |
 |---|---|---|
-| The secondary calendar's name, the meeting's start and end, and a hashed tag | Your main calendar's server (Exchange, Google, iCloud, …) | Every copy. The tag is a hash, so it says nothing about the meeting. |
+| The secondary calendar's name (or the prefix you typed for it), the meeting's start and end, and a hashed tag | Your main calendar's server (Exchange, Google, iCloud, …) | Every copy. The tag is a hash, so it says nothing about the meeting. |
 | The meeting's name | Same | Unless **Hide meeting names** is on for that calendar. It's on from the start for Outlook on the web calendars. |
 | The join link (Teams, Zoom, Google Meet, Webex) | Same | Unless **Copy the meeting link** is off for that calendar. A Teams link names the organization and the organizer, and a Zoom link can carry the passcode. |
 | The meeting's location and description | Same | Only with **Copy location and description** on, and never while names are hidden. |

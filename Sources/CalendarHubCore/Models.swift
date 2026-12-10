@@ -33,9 +33,15 @@ public struct SourceConfig: Codable, Hashable, Identifiable, Sendable {
     public var id: UUID
     public var kind: SourceKind
     /// The source calendar's name, shown in brackets at the start of every copied title,
-    /// e.g. `[Calendar A] Standup`. For Calendar.app sources the app keeps it in step with the
-    /// calendar's current name; for Outlook web sources the user types it.
+    /// e.g. `[Calendar A] Standup`, unless `copyPrefix` says otherwise. For Calendar.app
+    /// sources the app keeps it in step with the calendar's current name; for Outlook web
+    /// sources the user types it.
     public var calendarName: String
+    /// What a Calendar.app source's copies are prefixed with instead of the calendar's name,
+    /// typed in Settings: a calendar named after its account's address can't always be
+    /// renamed. `nil` uses `calendarName`, as do Outlook web sources, whose name is typed
+    /// already.
+    public var copyPrefix: String?
     /// What the user calls an Outlook web source, asked for when it's added; Outlook doesn't
     /// say. `nil` for sources added before it was asked for, and for Calendar.app sources,
     /// which go by the calendar's own name.
@@ -75,6 +81,14 @@ public struct SourceConfig: Codable, Hashable, Identifiable, Sendable {
         case id, kind, calendarName, name, hideMeetingName, isEnabled
         case showBusyInSecondary = "showBusyInClient"
         case busyStyle, copyDetails, copyMeetingLink, copyUnaccepted, intervalMinutes, marksFullDays, color
+        case copyPrefix
+    }
+
+    /// The name in the brackets of every copy's title: the prefix typed for the calendar, or
+    /// the calendar's name without one. Empty for a calendar whose copies have no prefix.
+    public var prefixName: String {
+        let typed = copyPrefix?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return typed.isEmpty ? calendarName.trimmingCharacters(in: .whitespacesAndNewlines) : typed
     }
 
     public init(
@@ -91,7 +105,8 @@ public struct SourceConfig: Codable, Hashable, Identifiable, Sendable {
         copyUnaccepted: Bool = true,
         intervalMinutes: Int? = nil,
         marksFullDays: Bool = false,
-        color: String? = nil
+        color: String? = nil,
+        copyPrefix: String? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -107,6 +122,7 @@ public struct SourceConfig: Codable, Hashable, Identifiable, Sendable {
         self.intervalMinutes = intervalMinutes
         self.marksFullDays = marksFullDays
         self.color = color
+        self.copyPrefix = copyPrefix
     }
 
     // Settings saved by older versions don't have every key yet.
@@ -126,6 +142,7 @@ public struct SourceConfig: Codable, Hashable, Identifiable, Sendable {
         intervalMinutes = try c.decodeIfPresent(Int.self, forKey: .intervalMinutes)
         marksFullDays = try c.decodeIfPresent(Bool.self, forKey: .marksFullDays) ?? false
         color = try c.decodeIfPresent(String.self, forKey: .color).flatMap(HexColor.init)?.hex
+        copyPrefix = try c.decodeIfPresent(String.self, forKey: .copyPrefix)
     }
 }
 
