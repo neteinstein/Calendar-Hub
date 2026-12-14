@@ -68,9 +68,8 @@ final class GoogleWebSource: NSObject, ObservableObject {
         window.title = "Google Calendar – \(title)"
         signingIn = Self.isSignInPage(webView.url)
         if webView.url == nil { webView.load(URLRequest(url: Self.calendarURL)) }
-        window.center()
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        if !window.isVisible { window.center() }
+        window.bringToFront()
     }
 
     private func makeWindow() -> NSWindow {

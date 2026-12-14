@@ -47,7 +47,7 @@ final class TaskNotesWindows: ObservableObject {
     func show(_ task: TaskItem) {
         guard !task.id.isEmpty else { return }
         if let window = open[task.id]?.window {
-            bringForward(window)
+            window.bringToFront()
             return
         }
         let draft = TaskNotesDraft(task: task, tasks: tasks)
@@ -76,21 +76,13 @@ final class TaskNotesWindows: ObservableObject {
             MainActor.assumeIsolated { self?.closed(id) }
         }
         open[id] = (window, draft, observer)
-        bringForward(window)
+        window.bringToFront()
     }
 
     private func closed(_ id: String) {
         guard let closing = open.removeValue(forKey: id) else { return }
         closing.draft.save()
         NotificationCenter.default.removeObserver(closing.observer)
-    }
-
-    /// A menu bar app isn't always in front, and a window it opens can land behind others.
-    private func bringForward(_ window: NSWindow) {
-        if NSApp.isHidden { NSApp.unhideWithoutActivation() }
-        NSApp.activate(ignoringOtherApps: true)
-        window.makeKeyAndOrderFront(nil)
-        window.orderFrontRegardless()
     }
 }
 
