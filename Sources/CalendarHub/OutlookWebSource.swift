@@ -136,9 +136,8 @@ final class OutlookWebSource: NSObject, ObservableObject {
         if webView.url == nil {
             webView.load(URLRequest(url: Self.weekURL(for: Date())))
         }
-        window.center()
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        if !window.isVisible { window.center() }
+        window.bringToFront()
     }
 
     private func makeWindow() -> NSWindow {
