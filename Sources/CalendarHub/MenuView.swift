@@ -297,10 +297,12 @@ struct MenuView: View {
         }
     }
 
-    /// Opens Calendar.app, where the main calendar's account is added.
+    /// Opens Calendar.app, where the main calendar's account is added, in front. Opened as a
+    /// file, like a double-click in Finder: `openApplication` from the menu, which doesn't make
+    /// Calendar Hub the active app, leaves Calendar behind the app in front.
     private func openCalendarApp() {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") else { return }
-        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+        NSWorkspace.shared.open(url)
     }
 
     // MARK: - Web calendars and footer
