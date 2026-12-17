@@ -4,6 +4,15 @@
 
 For an Outlook / Microsoft 365 calendar you can only open in a browser, choose **Add secondary calendar › Outlook on the web** in Settings › Secondary Calendars, and sign in once in the app's own window. Each sync reloads Outlook's week view in the background, reads the meetings it loads, then loads each meeting in full for its join link and details. *Experimental.*
 
+## Or add it to Calendar.app
+
+If the organization lets you, an Outlook / Microsoft 365 calendar can be added to the Mac itself instead: add the account in **System Settings › Internet Accounts › Microsoft Exchange**, with Calendars on, then choose it in Settings › Secondary Calendars under **Add secondary calendar › From Calendar.app**, as "Calendar (account name)". The app then reads it like any other Calendar.app calendar: no sign-in in the app's window, no dependence on how Outlook's web app works inside, a sync about 10 seconds after a change, and two way sync writes Busy events the usual way. Outlook on the web stays as it is, for calendars the Mac can't add.
+
+- **Hide meeting names** isn't on from the start for a calendar added this way, as it is for Outlook on the web. Turn it on in Settings › Secondary Calendars if the organization would rather its meeting names didn't leave.
+- Calendar.app reaches Microsoft 365 through Exchange Web Services (EWS), which Microsoft is retiring in Exchange Online from October 2026. Unless the organization's IT keeps EWS on for Apple Internet Accounts, the account can't sign in or stops syncing, and Apple says Calendar moves to Microsoft's newer service in an update to macOS 27 ([Apple's note](https://support.apple.com/en-us/149092)). If that happens, a calendar can't be read, its copies are left as they are, and Outlook on the web is the way back.
+
+## Outlook on the web in detail
+
 - It reads the same data your browser shows you. Nothing is sent anywhere except into your own calendar.
 - **Meeting names are hidden from the start** for a calendar added this way: its copies read `[Work] Busy`, and the join link can be left out too (**Copy the meeting link**), so nothing but the calendar's name and the time reaches your main calendar's server. Turn **Hide meeting names** off in Settings › Secondary Calendars if the organization is fine with it.
 - To Outlook it is one more Safari signed in to the account: the app's window runs the WebKit of the Safari installed on your Mac and reports its user agent, with its own cookie store. Microsoft's sign-in logs show it as Safari on macOS, and the same sign-in policies apply as to a browser.

@@ -29,7 +29,7 @@ It syncs **every 15 minutes** by default; set any interval from 1 minute to 24 h
 
 | Secondary calendar | How to add it |
 |---|---|
-| **Added to Calendar.app** (Exchange, Google, iCloud, …) | **Add secondary calendar › From Calendar.app** |
+| **Added to Calendar.app** (Exchange, Google, iCloud, …) | **Add secondary calendar › From Calendar.app**. That includes an Outlook / Microsoft 365 calendar added in System Settings › Internet Accounts › Microsoft Exchange; see [Or add it to Calendar.app](outlook-on-the-web.md#or-add-it-to-calendarapp). |
 | **Browser only, with a published link** | **Add secondary calendar › Calendar link (.ics)**. Calendar.app subscribes to the link, then you pick it like any other calendar. |
 | **Browser only: Outlook / Microsoft 365** | **Add secondary calendar › Outlook on the web**. Sign in once in the app's own window (MFA included, also with a USB security key). Each sync reloads Outlook's week view in the background, reads the meetings it loads, then loads each meeting in full for its join link and details. *Experimental.* See [Outlook on the web](outlook-on-the-web.md). |
 
