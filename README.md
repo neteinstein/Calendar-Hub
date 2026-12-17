@@ -8,7 +8,7 @@
 
 A small Mac menu bar app that copies the meetings from your other calendars into the one your colleagues book you through, so nobody books you over a meeting they can't see. It also keeps your day in view: the next meeting a click away, a nudge when it starts, and the tasks to prepare it.
 
-[![Version 2.1.25](https://img.shields.io/badge/version-2.1.25-2563EB)](Support/Info.plist)
+[![Version 2.1.26](https://img.shields.io/badge/version-2.1.26-2563EB)](Support/Info.plist)
 [![Website](https://img.shields.io/badge/website-calendarhub.pedrovicente.pt-14B8A6)](https://calendarhub.pedrovicente.pt/)
 [![Build](https://github.com/neteinstein/Calendar-Hub/actions/workflows/build.yml/badge.svg)](https://github.com/neteinstein/Calendar-Hub/actions/workflows/build.yml)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white)
@@ -231,7 +231,7 @@ Today's date, or, if you like, the next meeting and the minutes left when it's 1
 - **Copies your meetings across**, titled by the calendar they came from or a prefix you choose, with the Teams, Zoom, Google Meet or Webex link, so **Join** works from your main calendar.
 - **Keeps the copies right:** moved meetings move, cancelled ones disappear, and recurring meetings just work.
 - **Warns about overlaps**, if you turn it on in Settings › Meeting alerts: when a sync adds or moves a copy onto another meeting in your main calendar, the menu and a notification say so ("Thu 14:00: [Calendar A] Sprint planning overlaps Design review"). Meetings that already overlapped aren't reported again.
-- **Reads calendars your Mac can't add:** sign in to **Outlook on the web** or **Google Calendar on the web** once in the app, or subscribe to a published **.ics** link. Outlook and Google work in English, Portuguese, French, German, Spanish and Italian.
+- **Reads calendars your Mac can't add:** sign in to **Outlook on the web** or **Google Calendar on the web** once in the app, or subscribe to a published **.ics** link. Outlook and Google work in English, Portuguese, French, German, Spanish and Italian. An Outlook calendar you can add to the Mac (Internet Accounts › Microsoft Exchange) can be picked from Calendar.app instead, with no sign-in in the app.
 - **Hides meeting names** for a calendar if you'd rather: its copies read `[Calendar A] Busy`. On from the start for Outlook on the web calendars. The join link can be left out too, so nothing but the time crosses over.
 - **Colors each calendar** in the menu and the alerts as Calendar.app does, or in a color you pick for it in Settings.
 - **Syncs both ways**, if you like: your main calendar shows as **Busy** in your secondary calendars, with nothing else in it, not even alerts, so a meeting doesn't notify you twice.
@@ -369,7 +369,7 @@ Each Mac gives a secondary calendar its own id, so before 2.0.36 two Macs copyin
 
 - [Install and update](docs/install.md): Homebrew in detail, opening at login, building from source, a separate admin account, and a missing menu bar icon.
 - [How it works](docs/how-it-works.md): how copies are made and matched, two way sync, the menu, the alert, tasks, Meeting Stats and the meeting limit in detail, and known limits.
-- [Outlook on the web](docs/outlook-on-the-web.md): how the app reads (and can write to) a browser-only Outlook calendar, and what to check first.
+- [Outlook on the web](docs/outlook-on-the-web.md): how the app reads (and can write to) a browser-only Outlook calendar, what to check first, and when to add Outlook to Calendar.app instead.
 - [Development](docs/development.md): tests, how the code is laid out, screenshots and releases.
 
 ## License
