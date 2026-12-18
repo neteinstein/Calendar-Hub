@@ -58,6 +58,9 @@ final class OutlookWebSource: NSObject, ObservableObject {
     private var signedOutReason: String?
     /// When this read first found the page on Microsoft's sign-in, for `staysOnSignIn`.
     private var signInSince: ContinuousClock.Instant?
+    /// Whether this read picked the account on Microsoft's "Pick an account", which it does
+    /// once at most: a page that comes back to it after that needs the user.
+    private var pickedAccount = false
     /// How long a read lets Microsoft's sign-in take to send the page back to Outlook by itself.
     private static let signInGrace: Duration = .seconds(20)
     /// Which of `OutlookWebCalendarView.requests` Outlook last answered, tried first next time.
@@ -224,6 +227,7 @@ final class OutlookWebSource: NSObject, ObservableObject {
         sawLoginTimeout = false
         signedOutReason = nil
         signInSince = nil
+        pickedAccount = false
         var onScreen: [SourceEvent] = []
         var calendarViewFailed = false
         var calendar = Calendar.current
@@ -332,8 +336,8 @@ final class OutlookWebSource: NSObject, ObservableObject {
     /// in again (a bar across the top of the page) while still showing what it had loaded. The
     /// reason goes to `signedOutReason`, for the log.
     private func isSignedOut() async -> Bool {
-        if await staysOnSignIn() {
-            signedOutReason = "sign-in page"
+        if let page = await staysOnSignIn() {
+            signedOutReason = page
             return true
         }
         if sawLoginTimeout {
@@ -351,21 +355,59 @@ final class OutlookWebSource: NSObject, ObservableObject {
     /// sends it straight back, signed in again, when it can do that without the user (a browser
     /// shows a flash of it). So the page has until `signInGrace` after it first went there in
     /// this read to come back. Off Outlook until then (on Microsoft's sign-in, or on the
-    /// organization's own sign-in it moved on to), the user has to sign in.
-    private func staysOnSignIn() async -> Bool {
+    /// organization's own sign-in it moved on to), the user has to sign in: answers where the
+    /// page stopped, for the log, or nil when it is back on Outlook.
+    ///
+    /// Microsoft can also stop on "Pick an account", offering just the account signed in to this
+    /// window, which one click on it signs in again. The read clicks it, once, when the user
+    /// isn't using the window (see `MicrosoftSignInPage`), and gives the page `signInGrace` again
+    /// from there.
+    private func staysOnSignIn() async -> String? {
         let onOutlook = { [webView] in webView.url.map(Self.isOutlookHost) ?? false }
-        guard isSignInPage(webView.url) || (signInSince != nil && !onOutlook()) else { return false }
-        let since = signInSince ?? .now
+        guard isSignInPage(webView.url) || (signInSince != nil && !onOutlook()) else { return nil }
+        var since = signInSince ?? .now
         signInSince = since
         while !onOutlook() {
             // The user opened the window to sign in: the read mustn't load pages under them.
-            if window?.isVisible == true || ContinuousClock.now - since >= Self.signInGrace { return true }
+            if window?.isVisible == true { return "sign-in page, Outlook window open" }
+            if ContinuousClock.now - since >= Self.signInGrace { return await signInPageDescription() }
+            // A moment on the page first: Microsoft may still be on its way back to Outlook.
+            if !pickedAccount, ContinuousClock.now - since >= .seconds(2), await pickTheOneAccount() {
+                pickedAccount = true
+                since = .now
+                signInSince = since
+            }
             try? await Task.sleep(for: .milliseconds(500))
         }
         // A 440 from before was the sign-in that just got renewed.
         sawLoginTimeout = false
         AppLog.write("Calendar Hub: Outlook went through Microsoft's sign-in and back")
-        return false
+        return nil
+    }
+
+    /// What Microsoft's sign-in page shows now, or nil when the page isn't on it.
+    private func signInPage() async -> MicrosoftSignInPage? {
+        guard isSignInPage(webView.url) else { return nil }
+        let facts = try? await webView.evaluateJavaScript(MicrosoftSignInPage.factsScript, contentWorld: Self.bridgeWorld)
+        return MicrosoftSignInPage(facts: facts)
+    }
+
+    /// Picks the account on Microsoft's "Pick an account" when it offers only the one, as the user
+    /// would. Answers whether it did.
+    private func pickTheOneAccount() async -> Bool {
+        guard let page = await signInPage(), page.picksAccountItself else { return false }
+        let picked = (try? await webView.evaluateJavaScript(MicrosoftSignInPage.pickScript, contentWorld: Self.bridgeWorld) as? Bool) ?? false
+        if picked { AppLog.write("Calendar Hub: Microsoft's sign-in asked which account to use for Outlook; picked the only one") }
+        return picked
+    }
+
+    /// Where the page stopped instead of coming back to Outlook, for the log. Microsoft's own
+    /// host and what its page asks; not the organization's own sign-in host, nor any path.
+    private func signInPageDescription() async -> String {
+        guard let url = webView.url, Self.isSignInHost(url) else { return "the organization's own sign-in page" }
+        let page = await signInPage()
+        return "sign-in page on \(url.host ?? "Microsoft"), which \(page?.summary ?? "was still loading")"
+            + (pickedAccount ? ", after picking the account" : "")
     }
 
     /// The text of what Outlook shows as notices: bars, alerts, dialogs. Short ones only, so a
